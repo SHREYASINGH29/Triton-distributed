@@ -14,6 +14,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 project(triton CXX C)
 include(CTest)
+include(CheckCXXCompilerFlag)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/triton/cmake")
 
@@ -144,7 +145,9 @@ endfunction()
 
 # Disable warnings that show up in external code (gtest;pybind11)
 if(NOT MSVC)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wno-covered-switch-default -fvisibility=hidden")
+  # Keep visibility hidden but do NOT turn all warnings into errors; GCC 13 +
+  # LLVM/MLIR 22 use warning flags that are not uniformly supported.
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fvisibility=hidden")
 else()
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /wd4244 /wd4624 /wd4715 /wd4530")
 endif()
@@ -161,6 +164,7 @@ include_directories(${PROJECT_BINARY_DIR}/3rdparty/triton/third_party) # Tablege
 # backend
 include_directories(${PROJECT_SOURCE_DIR}/3rdparty/triton/third_party/amd/include)
 include_directories(${PROJECT_SOURCE_DIR}/3rdparty/triton/third_party/nvidia/include)
+include_directories(${PROJECT_SOURCE_DIR}/3rdparty/triton/third_party/intel/include)
 
 # link_directories(${LLVM_LIBRARY_DIR})
 add_subdirectory(3rdparty/triton/include)

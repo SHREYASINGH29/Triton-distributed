@@ -43,7 +43,11 @@
 #include "TritonDistributed/Dialect/Distributed/IR/Dialect.h"
 #include "TritonDistributed/Dialect/SIMT/IR/Dialect.h"
 
-#define GEN_PASS_CLASSES
+// Include Options struct declaration first
+#define GEN_PASS_DECL_CONVERTTRITONDISTRIBUTEDTOTRITONGPU
+#include "TritonDistributed/Conversion/TritonDistributedToTritonGPU/Passes.h.inc"
+// Then include the definition
+#define GEN_PASS_DEF_CONVERTTRITONDISTRIBUTEDTOTRITONGPU
 #include "TritonDistributed/Conversion/TritonDistributedToTritonGPU/Passes.h.inc"
 #include "triton/Dialect/TritonGPU/Transforms/Utility.h"
 
@@ -58,6 +62,7 @@ namespace {
 using namespace mlir;
 using namespace mlir::triton;
 using namespace mlir::triton::gpu;
+// Note: impl namespace is defined in Passes.h.inc, don't use 'using' to avoid conflicts
 
 // pass named attrs (e.g., tt.contiguity) from Triton to Triton
 static void addNamedAttrs(Operation *op, DictionaryAttr dictAttrs) {
@@ -1236,8 +1241,10 @@ void populateSIMTReigonPromotionPattern(SIMTRegionTypeConverter &typeConverter,
 
 // Modified from the upstream ConvertTritonToTritonGPU, add simt and distributed
 // extensions
-class ConvertTritonDistributedToTritonGPU
-    : public ConvertTritonDistributedToTritonGPUBase<
+// Note: impl namespace is defined in Passes.h.inc
+// Use fully qualified name to avoid ambiguity with anonymous namespace
+struct ConvertTritonDistributedToTritonGPU
+    : public ::impl::ConvertTritonDistributedToTritonGPUBase<
           ConvertTritonDistributedToTritonGPU> {
 public:
   ConvertTritonDistributedToTritonGPU() = default;
